@@ -1,0 +1,32 @@
+[Unit]
+Description=Aravind Cloud files and SAM
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=aravind-cloud
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/aravind-cloud
+LoadCredential=cloud.json:/etc/aravind-cloud/cloud.json
+ExecStart=/usr/bin/python3 -I -B -u /opt/aravind-cloud/current/app.py
+UMask=0077
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+LockPersonality=yes
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target
