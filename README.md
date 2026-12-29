@@ -4,7 +4,19 @@ Run a private file manager on a Linux server. Sign in from your phone or laptop 
 
 **Installer 1.0.0** packages the Files app from Aravind Cloud 0.9.6.7. This is a separate, single-owner installation. Use a fresh server. If your existing planner occupies the ports, the installer stops.
 
-[Single-file installer](releases/1.0.0/Aravind-Cloud-Installer-1.0.0.py) · [SHA256SUMS](releases/1.0.0/SHA256SUMS) · [Operations](docs/operations.md) · [Security](SECURITY.md)
+**[Download installer · v1.0.0](https://github.com/Anubothu-Aravind/aravind-cloud/releases/download/v1.0.0/Aravind-Cloud-Installer-1.0.0.py)**  ·  [GitHub Release](https://github.com/Anubothu-Aravind/aravind-cloud/releases/tag/v1.0.0)  ·  [My Oracle server setup with screenshots](docs/server-setup.md)  ·  [Security](SECURITY.md)
+
+## One-command install
+
+Open an interactive SSH session on a **fresh Ubuntu 24.04 server** with curl, Python 3, systemd and sudo. Review the [launcher](releases/1.0.0/install.sh) first. It checks the installer against a pinned SHA-256 digest, verifies the bundle and opens the setup wizard. Keep the terminal open for sign-in and bot pairing.
+
+```bash
+curl -fsSL https://github.com/Anubothu-Aravind/aravind-cloud/releases/download/v1.0.0/install.sh | bash
+```
+
+[Follow the prompts](#follow-the-prompts) · [Install manually](#install-from-a-single-file) · [Requirements](#requirements) · [Backup and removal](docs/operations.md)
+
+[![Laptop and phone access to the Ubuntu server over Tailscale, with outbound Telegram polling](docs/images/mesh.svg)](docs/server-setup.md#4-connect-the-tailscale-mesh)
 
 ## What you get
 
@@ -28,7 +40,6 @@ On a fresh Ubuntu or Debian server, install the prerequisites and clone the repo
 ```bash
 sudo apt-get update
 sudo apt-get install -y python3 ca-certificates tzdata git curl
-# If using this private GitHub repo, authenticate Git first
 git clone https://github.com/Anubothu-Aravind/aravind-cloud.git
 cd aravind-cloud
 python3 install.py --verify
@@ -37,15 +48,15 @@ sudo python3 -I install.py
 
 ## Install from a single file
 
-Download `Aravind-Cloud-Installer-1.0.0.py` to your PC. Replace `user@new-server` with your SSH destination. The second command opens a terminal so you can enter the token privately.
+Download [Aravind-Cloud-Installer-1.0.0.py](https://github.com/Anubothu-Aravind/aravind-cloud/releases/download/v1.0.0/Aravind-Cloud-Installer-1.0.0.py) and [SHA256SUMS](https://github.com/Anubothu-Aravind/aravind-cloud/releases/download/v1.0.0/SHA256SUMS) to an empty directory on your PC. Replace `user@new-server` with your SSH destination. The final command opens a terminal so you can enter the token privately.
 
 ```bash
-cd ~/Downloads
+sha256sum -c --ignore-missing SHA256SUMS
 scp Aravind-Cloud-Installer-1.0.0.py user@new-server:~/
 ssh -t user@new-server 'sudo python3 -I ~/Aravind-Cloud-Installer-1.0.0.py'
 ```
 
-Both methods use the same wizard. Review software before running it with sudo. If you built the installer yourself, check its digest in the build directory with `sha256sum -c SHA256SUMS`.
+All methods use the same wizard. Review software before running it with sudo. If you built the installer yourself, check its digest in the build directory with `sha256sum -c SHA256SUMS`.
 
 ### Follow the prompts
 
@@ -98,10 +109,6 @@ Run from the repository on the server. For a standalone setup, replace `install.
 
 Groq is optional. Use only an organization with billing disabled if you want free-only use. The installer cannot enforce a provider's billing settings. Enable AI separately under Assistant and review the data-sharing prompt. Local commands and the upload buttons work without an AI account.
 
-## Publish a private copy
-
-From a source archive on a development PC, extract the folder and run `bash tools/publish.sh`. The helper uses Git and [GitHub CLI](https://cli.github.com/) and requests authentication when needed. Review the listed files and destination. It creates a private repository named aravind-cloud and pushes main. Existing remotes are preserved. Never run the helper from an installed data directory.
-
 ## Build and test
 
 ```bash
@@ -118,6 +125,6 @@ Tests require Python, Node.js, systemd-analyze, two free loopback ports and suff
 | deploy | systemd unit |
 | tests | Installer, authentication, pairing, routing and file persistence tests |
 | tools | Reproducible builder, check script and private GitHub publishing helper |
-| docs | Operations guide |
+| docs | Illustrated setup, Tailscale mesh, release notes and operations |
 
 See [security and data handling](SECURITY.md). The bundled JetBrains Mono font carries its [own license](app/JetBrains-Mono-OFL.txt).

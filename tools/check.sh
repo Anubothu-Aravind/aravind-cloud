@@ -17,3 +17,4 @@ node --check app/sw.js
 python3 tools/build.py
 (cd dist && sha256sum -c SHA256SUMS)
 python3 -I dist/Aravind-Cloud-Installer-1.0.0.py --verify
+bash tests/launcher.sh

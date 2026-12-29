@@ -22,3 +22,32 @@ jobs:
           name: aravind-cloud-installer-${{ matrix.python }}
           path: dist/
           if-no-files-found: error
+  release:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Anubothu-Aravind/aravind-cloud' && contains(github.event.head_commit.message, '[release v1.0.0]')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish and verify the versioned assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd releases/1.0.0
+          sha256sum -c SHA256SUMS
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            echo "Preserving existing release"
+          else
+            gh release create v1.0.0 Aravind-Cloud-Installer-1.0.0.py install.sh SHA256SUMS \
+              --target "$GITHUB_SHA" --title "Aravind Cloud 1.0.0" \
+              --notes-file ../../docs/release-1.0.0.md --latest
+          fi
+          gh release view v1.0.0 --json url,isDraft,assets --jq '{url, isDraft, files: [.assets[].name]}'
+          gh release download v1.0.0 -D "$RUNNER_TEMP/published"
+          cmp SHA256SUMS "$RUNNER_TEMP/published/SHA256SUMS"
+          cd "$RUNNER_TEMP/published"
+          sha256sum -c SHA256SUMS
